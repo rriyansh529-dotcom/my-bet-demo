@@ -5,7 +5,7 @@ from datetime import datetime
 
 app = Flask(__name__)
 app.secret_key = "super-secret-sportsbook-key-change-me"
-DB_PATH = "betting_pro.db"
+DB_PATH = "/tmp/betting_pro.db"
 
 def get_conn():
     conn = sqlite3.connect(DB_PATH)
