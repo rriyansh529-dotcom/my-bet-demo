@@ -5,268 +5,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>91 Credit Arena — Demo Betting UI</title>
   <style>
-    :root {
-      --bg: #0b0f19;
-      --card: #131a2a;
-      --card-2: #1a243b;
-      --text: #f3f6fc;
-      --muted: #94a3b8;
-      --accent: #f59e0b;
-      --green: #16a34a;
-      --red: #dc2626;
-      --violet: #7c3aed;
-      --border: rgba(255, 255, 255, 0.08);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 12px;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 440px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-    }
-
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 16px;
-      background: linear-gradient(90deg, #1b253d, #111827);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand {
-      font-weight: 800;
-      font-size: 1.05rem;
-      letter-spacing: 0.4px;
-      color: var(--accent);
-    }
-
-    .badge {
-      font-size: 0.72rem;
-      background: rgba(245, 158, 11, 0.15);
-      color: #fbbf24;
-      padding: 4px 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(245, 158, 11, 0.35);
-    }
-
-    .wallet-card {
-      margin: 14px;
-      padding: 16px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #233152, #151d30);
-      border: 1px solid var(--border);
-    }
-
-    .wallet-label {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .wallet-balance {
-      font-size: 1.8rem;
-      font-weight: 800;
-      margin: 4px 0 12px;
-      color: #ffffff;
-    }
-
-    .wallet-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 10px;
-      font-weight: 600;
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-
-    button:active {
-      transform: scale(0.97);
-    }
-
-    .btn-credit {
-      flex: 1;
-      padding: 10px 12px;
-      background: var(--accent);
-      color: #111827;
-    }
-
-    .btn-reset {
-      padding: 10px 12px;
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .round-box {
-      margin: 0 14px 14px;
-      padding: 14px;
-      border-radius: 16px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .period-text {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .period-id {
-      font-weight: 700;
-      font-size: 1rem;
-      margin-top: 2px;
-    }
-
-    .timer-box {
-      text-align: right;
-    }
-
-    .timer-val {
-      font-size: 1.45rem;
-      font-weight: 800;
-      color: #38bdf8;
-    }
-
-    .section {
-      padding: 0 14px 14px;
-    }
-
-    .section-title {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 8px;
-      font-weight: 600;
-    }
-
-    .color-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .pick-btn {
-      padding: 11px 8px;
-      color: #fff;
-      font-size: 0.9rem;
-    }
-
+    :root { --bg: #0b0f19; --card: #131a2a; --card-2: #1a243b; --text: #f3f6fc; --muted: #94a3b8; --accent: #f59e0b; --green: #16a34a; --red: #dc2626; --violet: #7c3aed; --border: rgba(255,255,255,0.08); }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; justify-content: center; padding: 12px; }
+    .app { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: linear-gradient(90deg, #1b253d, #111827); border-bottom: 1px solid var(--border); }
+    .brand { font-weight: 800; font-size: 1.05rem; color: var(--accent); }
+    .badge { font-size: 0.72rem; background: rgba(245,158,11,0.15); color: #fbbf24; padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(245,158,11,0.35); }
+    .wallet-card { margin: 14px; padding: 16px; border-radius: 16px; background: linear-gradient(135deg, #233152, #151d30); border: 1px solid var(--border); }
+    .wallet-label { font-size: 0.8rem; color: var(--muted); }
+    .wallet-balance { font-size: 1.8rem; font-weight: 800; margin: 4px 0 12px; }
+    .wallet-actions { display: flex; gap: 8px; }
+    button { cursor: pointer; border: none; border-radius: 10px; font-weight: 600; }
+    .btn-credit { flex: 1; padding: 10px 12px; background: var(--accent); color: #111827; }
+    .btn-reset { padding: 10px 12px; background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .round-box { margin: 0 14px 14px; padding: 14px; border-radius: 16px; background: var(--card-2); border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .period-text { font-size: 0.82rem; color: var(--muted); }
+    .period-id { font-weight: 700; font-size: 1rem; margin-top: 2px; }
+    .timer-val { font-size: 1.45rem; font-weight: 800; color: #38bdf8; }
+    .section { padding: 0 14px 14px; }
+    .section-title { font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
+    .color-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .pick-btn { padding: 11px 8px; color: #fff; font-size: 0.9rem; }
     .pick-btn.green { background: var(--green); }
     .pick-btn.violet { background: var(--violet); }
     .pick-btn.red { background: var(--red); }
-
-    .pick-btn.active {
-      outline: 3px solid #ffffff;
-      outline-offset: -2px;
-    }
-
-    .num-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-    }
-
-    .num-btn {
-      padding: 10px 0;
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      font-size: 0.92rem;
-    }
-
-    .num-btn.active {
-      background: #2563eb;
-      border-color: #93c5fd;
-    }
-
-    .stake-box {
-      margin: 0 14px 14px;
-      padding: 14px;
-      border-radius: 16px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-    }
-
-    .chips {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin: 8px 0 12px;
-    }
-
-    .chip {
-      padding: 8px 0;
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      font-size: 0.85rem;
-    }
-
-    .chip.active {
-      background: var(--accent);
-      color: #111827;
-    }
-
-    .place-btn {
-      width: 100%;
-      padding: 12px;
-      background: #22c55e;
-      color: #052e16;
-      font-size: 0.98rem;
-      font-weight: 800;
-    }
-
-    .status-msg {
-      margin-top: 10px;
-      font-size: 0.84rem;
-      min-height: 20px;
-      color: #fde68a;
-    }
-
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 210px;
-      overflow-y: auto;
-    }
-
-    .hist-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      font-size: 0.82rem;
-    }
-
+    .pick-btn.active { outline: 3px solid #ffffff; outline-offset: -2px; }
+    .num-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .num-btn { padding: 10px 0; background: var(--card-2); color: var(--text); border: 1px solid var(--border); font-size: 0.92rem; }
+    .num-btn.active { background: #2563eb; border-color: #93c5fd; }
+    .stake-box { margin: 0 14px 14px; padding: 14px; border-radius: 16px; background: var(--card-2); border: 1px solid var(--border); }
+    .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0 12px; }
+    .chip { padding: 8px 0; background: var(--card); color: var(--text); border: 1px solid var(--border); font-size: 0.85rem; }
+    .chip.active { background: var(--accent); color: #111827; }
+    .place-btn { width: 100%; padding: 12px; background: #22c55e; color: #052e16; font-size: 0.98rem; font-weight: 800; }
+    .status-msg { margin-top: 10px; font-size: 0.84rem; min-height: 20px; color: #fde68a; }
+    .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 210px; overflow-y: auto; }
+    .hist-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--border); font-size: 0.82rem; }
     .win { color: #4ade80; font-weight: 700; }
     .loss { color: #f87171; font-weight: 700; }
   </style>
@@ -277,7 +52,6 @@
       <div class="brand">91 CREDIT ARENA</div>
       <div class="badge">DEMO CREDITS ONLY</div>
     </div>
-
     <div class="wallet-card">
       <div class="wallet-label">Available Demo Credit Balance</div>
       <div class="wallet-balance" id="balanceDisplay">1000.00</div>
@@ -286,18 +60,16 @@
         <button class="btn-reset" onclick="resetCredits()">Reset</button>
       </div>
     </div>
-
     <div class="round-box">
       <div>
         <div class="period-text">Current Period</div>
         <div class="period-id" id="periodDisplay">20261206001</div>
       </div>
-      <div class="timer-box">
+      <div style="text-align:right">
         <div class="period-text">Time Left</div>
         <div class="timer-val" id="timerDisplay">30s</div>
       </div>
     </div>
-
     <div class="section">
       <div class="section-title">1. Choose Color or Number</div>
       <div class="color-grid">
@@ -307,7 +79,6 @@
       </div>
       <div class="num-grid" id="numGrid"></div>
     </div>
-
     <div class="stake-box">
       <div class="section-title">2. Select Credit Stake</div>
       <div class="chips" id="stakeChips">
@@ -319,201 +90,103 @@
       <button class="place-btn" onclick="placeBet()">Place Demo Credit Bet</button>
       <div class="status-msg" id="statusMsg"></div>
     </div>
-
     <div class="section">
       <div class="section-title">Recent Round Results & Bets</div>
       <div class="history-list" id="historyList"></div>
     </div>
   </div>
-
   <script>
     const STORAGE_KEY = 'demo_credit_arena_v1';
     const ROUND_SECONDS = 30;
-
     let state = loadState();
     let selectedPick = { type: 'color', value: 'Green' };
     let selectedStake = 10;
     let currentBet = null;
     let secondsLeft = ROUND_SECONDS;
 
-    function defaultState() {
-      return {
-        credits: 1000,
-        periodSeq: 1,
-        history: []
-      };
-    }
-
+    function defaultState() { return { credits: 1000, periodSeq: 1, history: [] }; }
     function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
-      } catch {
-        return defaultState();
-      }
+      try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState(); }
+      catch { return defaultState(); }
     }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
     function formatPeriod(seq) {
       const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}${m}${day}${String(seq).padStart(3, '0')}`;
+      return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}${String(seq).padStart(3,'0')}`;
     }
-
     function initNumbers() {
       const grid = document.getElementById('numGrid');
       for (let i = 0; i <= 9; i++) {
         const btn = document.createElement('button');
-        btn.className = 'num-btn';
-        btn.textContent = i;
-        btn.dataset.type = 'number';
-        btn.dataset.val = String(i);
-        btn.onclick = () => selectPick(btn);
-        grid.appendChild(btn);
+        btn.className = 'num-btn'; btn.textContent = i; btn.dataset.type = 'number'; btn.dataset.val = String(i);
+        btn.onclick = () => selectPick(btn); grid.appendChild(btn);
       }
       document.querySelector('.pick-btn.green').classList.add('active');
     }
-
     function selectPick(btn) {
       document.querySelectorAll('.pick-btn, .num-btn').forEach(el => el.classList.remove('active'));
-      btn.classList.add('active');
-      selectedPick = {
-        type: btn.dataset.type,
-        value: btn.dataset.val
-      };
+      btn.classList.add('active'); selectedPick = { type: btn.dataset.type, value: btn.dataset.val };
     }
-
     function setStake(amount, btn) {
       document.querySelectorAll('.chip').forEach(el => el.classList.remove('active'));
-      btn.classList.add('active');
-      selectedStake = amount;
+      btn.classList.add('active'); selectedStake = amount;
     }
-
-    function addCredits(amount) {
-      state.credits += amount;
-      saveState();
-      render();
-      setStatus(`Added +${amount} demo credits.`);
-    }
-
-    function resetCredits() {
-      state.credits = 1000;
-      state.history = [];
-      currentBet = null;
-      saveState();
-      render();
-      setStatus('Demo credits reset to 1,000.00.');
-    }
-
+    function addCredits(amount) { state.credits += amount; saveState(); render(); setStatus(`Added +${amount} demo credits.`); }
+    function resetCredits() { state.credits = 1000; state.history = []; currentBet = null; saveState(); render(); setStatus('Demo credits reset to 1,000.00.'); }
     function placeBet() {
-      if (currentBet) {
-        setStatus('Bet already placed for this round. Wait for result.');
-        return;
-      }
-      if (state.credits < selectedStake) {
-        setStatus('Insufficient demo credits. Click "+ Add 1,000 Credits".');
-        return;
-      }
+      if (currentBet) return setStatus('Bet already placed for this round. Wait for result.');
+      if (state.credits < selectedStake) return setStatus('Insufficient demo credits. Click "+ Add 1,000 Credits".');
       state.credits -= selectedStake;
-      currentBet = {
-        type: selectedPick.type,
-        value: selectedPick.value,
-        stake: selectedStake
-      };
-      saveState();
-      render();
-      setStatus(`Placed ${selectedStake} credits on ${selectedPick.value}.`);
+      currentBet = { type: selectedPick.type, value: selectedPick.value, stake: selectedStake };
+      saveState(); render(); setStatus(`Placed ${selectedStake} credits on ${selectedPick.value}.`);
     }
-
     function drawOutcome() {
       const num = Math.floor(Math.random() * 10);
-      let color = 'Red';
-      if (num === 0 || num === 5) color = 'Violet';
-      else if (num % 2 === 1) color = 'Green';
+      const color = (num === 0 || num === 5) ? 'Violet' : (num % 2 === 1 ? 'Green' : 'Red');
       return { num, color };
     }
-
     function settleRound() {
       const period = formatPeriod(state.periodSeq);
       const outcome = drawOutcome();
       let resultText = `Period ${period}: #${outcome.num} (${outcome.color})`;
-      let won = false;
-      let payout = 0;
-
+      let won = false, payout = 0;
       if (currentBet) {
         if (currentBet.type === 'color' && currentBet.value === outcome.color) {
-          won = true;
-          payout = currentBet.stake * (outcome.color === 'Violet' ? 4.5 : 2);
+          won = true; payout = currentBet.stake * (outcome.color === 'Violet' ? 4.5 : 2);
         } else if (currentBet.type === 'number' && Number(currentBet.value) === outcome.num) {
-          won = true;
-          payout = currentBet.stake * 9;
+          won = true; payout = currentBet.stake * 9;
         }
-
-        if (won) {
-          state.credits += payout;
-          resultText += ` — Won +${payout.toFixed(2)} credits!`;
-        } else {
-          resultText += ` — Lost -${currentBet.stake.toFixed(2)} credits.`;
-        }
+        if (won) { state.credits += payout; resultText += ` — Won +${payout.toFixed(2)} credits!`; }
+        else { resultText += ` — Lost -${currentBet.stake.toFixed(2)} credits.`; }
       }
-
       state.history.unshift({
-        period,
-        outcome: `#${outcome.num} ${outcome.color}`,
+        period, outcome: `#${outcome.num} ${outcome.color}`,
         bet: currentBet ? `${currentBet.value} (${currentBet.stake})` : 'No Bet',
-        status: currentBet ? (won ? `+${payout.toFixed(0)}` : `-${currentBet.stake.toFixed(0)}`) : '-',
-        won
+        status: currentBet ? (won ? `+${payout.toFixed(0)}` : `-${currentBet.stake.toFixed(0)}`) : '-', won
       });
-      state.history = state.history.slice(0, 15);
-      state.periodSeq += 1;
-      currentBet = null;
-      saveState();
-      setStatus(resultText);
-      render();
+      state.history = state.history.slice(0, 15); state.periodSeq += 1; currentBet = null;
+      saveState(); setStatus(resultText); render();
     }
-
-    function setStatus(msg) {
-      document.getElementById('statusMsg').textContent = msg;
-    }
-
+    function setStatus(msg) { document.getElementById('statusMsg').textContent = msg; }
     function render() {
       document.getElementById('balanceDisplay').textContent = state.credits.toFixed(2);
       document.getElementById('periodDisplay').textContent = formatPeriod(state.periodSeq);
       document.getElementById('timerDisplay').textContent = `${secondsLeft}s`;
-
       const list = document.getElementById('historyList');
       if (!state.history.length) {
-        list.innerHTML = '<div class="hist-item"><span class="period-text">No rounds settled yet</span></div>';
-        return;
+        list.innerHTML = '<div class="hist-item"><span class="period-text">No rounds settled yet</span></div>'; return;
       }
-
       list.innerHTML = state.history.map(item => `
         <div class="hist-item">
-          <div>
-            <strong>${item.period}</strong> • ${item.outcome}<br/>
-            <span class="period-text">Pick: ${item.bet}</span>
-          </div>
+          <div><strong>${item.period}</strong> • ${item.outcome}<br/><span class="period-text">Pick: ${item.bet}</span></div>
           <div class="${item.status === '-' ? '' : (item.won ? 'win' : 'loss')}">${item.status}</div>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
-
-    initNumbers();
-    render();
-
+    initNumbers(); render();
     setInterval(() => {
       secondsLeft -= 1;
-      if (secondsLeft <= 0) {
-        secondsLeft = ROUND_SECONDS;
-        settleRound();
-      } else {
-        document.getElementById('timerDisplay').textContent = `${secondsLeft}s`;
-      }
+      if (secondsLeft <= 0) { secondsLeft = ROUND_SECONDS; settleRound(); }
+      else { document.getElementById('timerDisplay').textContent = `${secondsLeft}s`; }
     }, 1000);
   </script>
 </body>
