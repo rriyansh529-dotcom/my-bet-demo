@@ -1,24 +1,11 @@
-import os
 import sqlite3
-import sys
 from flask import Flask, request, jsonify, render_template_string
 
-ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if ROOT_DIR not in sys.path:
-    sys.path.insert(0, ROOT_DIR)
-
-# Try loading existing 'app' from main.py if available
-app = None
-try:
-    from main import app as existing_app
-    app = existing_app
-except Exception:
-    app = Flask(__name__)
-
+app = Flask(__name__)
 DB_FILE = "/tmp/betting_demo.db"
 
 def get_db():
-    conn = sqlite3.connect(DB_FILE)
+    conn = sqlite3.connect(DB_FILE, timeout=10, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("""
         CREATE TABLE IF NOT EXISTS wallet (
@@ -48,28 +35,26 @@ HTML_PAGE = """
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ApexPlay — Sportsbook & Casino Demo</title>
+  <title>ApexPlay — Sportsbook Demo</title>
   <style>
     :root {
       --bg: #0b0f17;
       --card: #131a26;
       --card-2: #1a2436;
       --accent: #00e676;
-      --accent-2: #3b82f6;
       --text: #f3f6fb;
       --muted: #94a3b8;
-      --danger: #ef4444;
       --border: rgba(255,255,255,0.08);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
     header {
       position: sticky; top: 0; z-index: 10;
-      background: rgba(11, 15, 23, 0.9); backdrop-filter: blur(12px);
+      background: rgba(11, 15, 23, 0.92); backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
     }
-    .brand { font-weight: 800; font-size: 1.1rem; letter-spacing: 0.4px; }
+    .brand { font-weight: 800; font-size: 1.1rem; }
     .brand span { color: var(--accent); }
     .wallet-pill {
       background: var(--card-2); border: 1px solid var(--border);
@@ -81,8 +66,8 @@ HTML_PAGE = """
       background: linear-gradient(135deg, #162238 0%, #0f1726 100%);
       border: 1px solid var(--border); border-radius: 16px; padding: 18px;
     }
-    .hero h1 { font-size: 1.35rem; margin-bottom: 6px; }
-    .hero p { color: var(--muted); font-size: 0.9rem; line-height: 1.4; }
+    .hero h1 { font-size: 1.3rem; margin-bottom: 6px; }
+    .hero p { color: var(--muted); font-size: 0.88rem; line-height: 1.4; }
     .grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
     @media (min-width: 760px) { .grid { grid-template-columns: 1.3fr 1fr; } }
     .card {
@@ -99,11 +84,10 @@ HTML_PAGE = """
     .odd-btn {
       background: #101724; color: var(--text); border: 1px solid var(--border);
       padding: 9px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
-      transition: 0.15s ease;
     }
-    .odd-btn:hover, .odd-btn.active { border-color: var(--accent); background: rgba(0, 230, 118, 0.12); color: var(--accent); }
+    .odd-btn.active { border-color: var(--accent); background: rgba(0, 230, 118, 0.14); color: var(--accent); }
     label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 5px; }
-    input, select {
+    input {
       width: 100%; background: var(--card-2); color: var(--text);
       border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 0.92rem;
     }
@@ -135,8 +119,8 @@ HTML_PAGE = """
 
   <div class="container">
     <div class="hero">
-      <h1>Sportsbook & Virtual Wallet Prototype</h1>
-      <p>Virtual demo balance for UI & flow testing. Serverless deployment uses ephemeral storage (/tmp) so data resets on cold starts.</p>
+      <h1>Sportsbook & Virtual Wallet Demo</h1>
+      <p>Free serverless prototype on Vercel. Demo balance and bets run in /tmp and reset on cold starts.</p>
     </div>
 
     <div class="grid">
@@ -189,29 +173,34 @@ HTML_PAGE = """
     }
 
     async function refreshState() {
-      const res = await fetch('/api/state');
-      const data = await res.json();
-      document.getElementById('walletBox').textContent = `₹${Number(data.balance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
-      const list = document.getElementById('betsList');
-      if (!data.bets.length) {
-        list.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;">No bets placed yet.</p>';
-        return;
+      try {
+        const res = await fetch('/api/state');
+        const data = await res.json();
+        document.getElementById('walletBox').textContent = `₹${Number(data.balance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+        const list = document.getElementById('betsList');
+        const bets = data.bets || [];
+        if (!bets.length) {
+          list.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;">No bets placed yet.</p>';
+          return;
+        }
+        list.innerHTML = bets.map(b => `
+          <div class="bet-row">
+            <div>
+              <strong>${b.pick}</strong> <span style="color:var(--muted);">(${b.match_name})</span><br/>
+              <span style="color:var(--muted);">Stake: ₹${b.stake} • Odds: ${b.odds}</span>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="badge ${String(b.status).toLowerCase()}">${b.status}</span>
+              ${b.status === 'OPEN' ? `
+                <button class="btn-secondary" onclick="settleBet(${b.id}, 'WON')">Win</button>
+                <button class="btn-secondary" onclick="settleBet(${b.id}, 'LOST')">Lose</button>
+              ` : ''}
+            </div>
+          </div>
+        `).join('');
+      } catch (e) {
+        document.getElementById('betsList').innerHTML = '<p style="color:var(--muted);font-size:0.85rem;">Could not load state.</p>';
       }
-      list.innerHTML = data.bets.map(b => `
-        <div class="bet-row">
-          <div>
-            <strong>${b.pick}</strong> <span style="color:var(--muted);">(${b.match_name})</span><br/>
-            <span style="color:var(--muted);">Stake: ₹${b.stake} • Odds: ${b.odds}</span>
-          </div>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <span class="badge ${b.status.toLowerCase()}">${b.status}</span>
-            ${b.status === 'OPEN' ? `
-              <button class="btn-secondary" onclick="settleBet(${b.id}, 'WON')">Win</button>
-              <button class="btn-secondary" onclick="settleBet(${b.id}, 'LOST')">Lose</button>
-            ` : ''}
-          </div>
-        </div>
-      `).join('');
     }
 
     async function topUp() {
@@ -261,68 +250,90 @@ def home(path):
 
 @app.get("/api/state")
 def api_state():
-    conn = get_db()
-    bal = conn.execute("SELECT balance FROM wallet WHERE id = 1").fetchone()["balance"]
-    bets = [dict(r) for r in conn.execute("SELECT * FROM bets ORDER BY id DESC LIMIT 15").fetchall()]
-    conn.close()
-    return jsonify({"balance": bal, "bets": bets})
+    conn = None
+    try:
+        conn = get_db()
+        bal = conn.execute("SELECT balance FROM wallet WHERE id = 1").fetchone()["balance"]
+        bets = [dict(r) for r in conn.execute("SELECT * FROM bets ORDER BY id DESC LIMIT 15").fetchall()]
+        return jsonify({"balance": bal, "bets": bets})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+    finally:
+        if conn:
+            conn.close()
 
 @app.post("/api/topup")
 def api_topup():
-    conn = get_db()
-    conn.execute("UPDATE wallet SET balance = balance + 1000.0 WHERE id = 1")
-    conn.commit()
-    conn.close()
-    return jsonify({"message": "₹1,000 demo balance add ho gaya."})
+    conn = None
+    try:
+        conn = get_db()
+        conn.execute("UPDATE wallet SET balance = balance + 1000.0 WHERE id = 1")
+        conn.commit()
+        return jsonify({"message": "₹1,000 demo balance add ho gaya."})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+    finally:
+        if conn:
+            conn.close()
 
 @app.post("/api/bet")
 def api_bet():
-    data = request.get_json(force=True) or {}
-    match_name = str(data.get("match_name", "")).strip()
-    pick = str(data.get("pick", "")).strip()
-    odds = float(data.get("odds", 0))
-    stake = float(data.get("stake", 0))
+    conn = None
+    try:
+        data = request.get_json(force=True) or {}
+        match_name = str(data.get("match_name", "")).strip()
+        pick = str(data.get("pick", "")).strip()
+        odds = float(data.get("odds", 0))
+        stake = float(data.get("stake", 0))
 
-    if not match_name or not pick or odds <= 1 or stake <= 0:
-        return jsonify({"error": "Invalid bet details."}), 400
+        if not match_name or not pick or odds <= 1 or stake <= 0:
+            return jsonify({"error": "Invalid bet details."}), 400
 
-    conn = get_db()
-    bal = conn.execute("SELECT balance FROM wallet WHERE id = 1").fetchone()["balance"]
-    if stake > bal:
-        conn.close()
-        return jsonify({"error": "Insufficient demo balance."}), 400
+        conn = get_db()
+        bal = conn.execute("SELECT balance FROM wallet WHERE id = 1").fetchone()["balance"]
+        if stake > bal:
+            return jsonify({"error": "Insufficient demo balance."}), 400
 
-    conn.execute("UPDATE wallet SET balance = balance - ? WHERE id = 1", (stake,))
-    conn.execute(
-        "INSERT INTO bets (match_name, pick, odds, stake, status) VALUES (?, ?, ?, ?, 'OPEN')",
-        (match_name, pick, odds, stake),
-    )
-    conn.commit()
-    conn.close()
-    return jsonify({"message": f"Bet placed: {pick} @ {odds} for ₹{stake}."})
+        conn.execute("UPDATE wallet SET balance = balance - ? WHERE id = 1", (stake,))
+        conn.execute(
+            "INSERT INTO bets (match_name, pick, odds, stake, status) VALUES (?, ?, ?, ?, 'OPEN')",
+            (match_name, pick, odds, stake),
+        )
+        conn.commit()
+        return jsonify({"message": f"Bet placed: {pick} @ {odds} for ₹{stake}."})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+    finally:
+        if conn:
+            conn.close()
 
 @app.post("/api/settle")
 def api_settle():
-    data = request.get_json(force=True) or {}
-    bet_id = int(data.get("id", 0))
-    outcome = str(data.get("outcome", "")).upper()
-    if outcome not in ("WON", "LOST"):
-        return jsonify({"error": "Invalid outcome."}), 400
+    conn = None
+    try:
+        data = request.get_json(force=True) or {}
+        bet_id = int(data.get("id", 0))
+        outcome = str(data.get("outcome", "")).upper()
+        if outcome not in ("WON", "LOST"):
+            return jsonify({"error": "Invalid outcome."}), 400
 
-    conn = get_db()
-    bet = conn.execute("SELECT * FROM bets WHERE id = ? AND status = 'OPEN'", (bet_id,)).fetchone()
-    if not bet:
-        conn.close()
-        return jsonify({"error": "Bet not found or already settled."}), 404
+        conn = get_db()
+        bet = conn.execute("SELECT * FROM bets WHERE id = ? AND status = 'OPEN'", (bet_id,)).fetchone()
+        if not bet:
+            return jsonify({"error": "Bet not found or already settled."}), 404
 
-    if outcome == "WON":
-        payout = round(bet["stake"] * bet["odds"], 2)
-        conn.execute("UPDATE wallet SET balance = balance + ? WHERE id = 1", (payout,))
-        msg = f"Bet WON! ₹{payout} wallet mein add hua."
-    else:
-        msg = "Bet LOST settled."
+        if outcome == "WON":
+            payout = round(bet["stake"] * bet["odds"], 2)
+            conn.execute("UPDATE wallet SET balance = balance + ? WHERE id = 1", (payout,))
+            msg = f"Bet WON! ₹{payout} wallet mein add hua."
+        else:
+            msg = "Bet LOST settled."
 
-    conn.execute("UPDATE bets SET status = ? WHERE id = ?", (outcome, bet_id))
-    conn.commit()
-    conn.close()
-    return jsonify({"message": msg})
+        conn.execute("UPDATE bets SET status = ? WHERE id = ?", (outcome, bet_id))
+        conn.commit()
+        return jsonify({"message": msg})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+    finally:
+        if conn:
+            conn.close()
